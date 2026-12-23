@@ -1,0 +1,1 @@
+2e01ca40a8fd92c9d73c3623aa7fc37dc0bc8906275b5d9e45bdbd979d14eb90  artifacts/addon-studio-1.0-debug.apk

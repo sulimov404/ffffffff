@@ -1,0 +1,4 @@
+-keep class dev.rikka.shizuku.** { *; }
+-keepattributes *Annotation*, InnerClasses
+-dontwarn okhttp3.**
+-dontwarn okio.**
