@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import com.addonstudio.ai.ui.theme.CardBorder
 @Composable
 fun AddonCard(
     modifier: Modifier = Modifier,
+    containerColor: Color = CardBackground,
     content: @Composable () -> Unit
 ) {
     Card(
@@ -36,7 +38,7 @@ fun AddonCard(
             .fillMaxWidth()
             .border(1.dp, CardBorder, RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         content = { content() }
     )
 }

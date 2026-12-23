@@ -31,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.addonstudio.ai.domain.model.AiSource
 import com.addonstudio.ai.preview.VoxelPreviewView
 import com.addonstudio.ai.ui.AddonStudioUiState
 import com.addonstudio.ai.ui.components.AddonCard
 import com.addonstudio.ai.ui.theme.AccentGreen
+import com.addonstudio.ai.ui.theme.CardBackground
 import com.addonstudio.ai.ui.theme.SecondaryText
+import com.addonstudio.ai.ui.theme.WarningAmber
 
 @Composable
 fun MobWizardScreen(
@@ -49,6 +52,8 @@ fun MobWizardScreen(
     var editing by remember { mutableStateOf(state.blueprint == null) }
     val mob = state.blueprint?.mobs?.firstOrNull()
     val secondStep = !editing && mob != null
+    val isLocalPlan = state.blueprintSource == AiSource.LOCAL_FALLBACK
+    val planColor = if (isLocalPlan) WarningAmber else AccentGreen
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -140,12 +145,19 @@ fun MobWizardScreen(
                         )
                     }
                 }
-                Text("План готов · ответ нейросети", color = AccentGreen, style = MaterialTheme.typography.titleMedium)
-                HorizontalDivider(color = AccentGreen)
-                AddonCard {
+                Text(
+                    if (isLocalPlan) "План готов · локальный планировщик" else "План готов · ответ нейросети",
+                    color = planColor,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                HorizontalDivider(color = planColor)
+                AddonCard(
+                    containerColor = if (isLocalPlan) Color(0xFF3B2416) else CardBackground
+                ) {
                     Text(
                         state.architectWarning ?: "План составила нейросеть «${state.aiConfig.model}». " +
                             "Проверьте изменения и нажмите «Применить план». Генератор соберёт по этому плану 3D-модель, текстуру и анимации моба.",
+                        color = if (isLocalPlan) WarningAmber else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(16.dp)
                     )
                 }
@@ -153,7 +165,11 @@ fun MobWizardScreen(
                 PlanDetail("ID", mob!!.id)
                 PlanDetail(
                     "Источник плана",
-                    state.architectWarning ?: "Нейросеть «${state.aiConfig.model}» ответила"
+                    if (isLocalPlan) {
+                        "Локальный планировщик (ответ нейросети не использован)"
+                    } else {
+                        state.architectWarning ?: "Нейросеть «${state.aiConfig.model}» ответила"
+                    }
                 )
                 PlanDetail("Поведение", mob!!.behavior)
                 PlanDetail("Здоровье", mob!!.health.toString())

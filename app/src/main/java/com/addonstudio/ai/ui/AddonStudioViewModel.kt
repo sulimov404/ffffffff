@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.addonstudio.ai.di.AppContainer
 import com.addonstudio.ai.domain.model.AiConfig
+import com.addonstudio.ai.domain.model.AiSource
 import com.addonstudio.ai.domain.model.GenerationItem
 import com.addonstudio.ai.domain.model.ModBlueprint
 import com.addonstudio.ai.domain.model.ModScale
@@ -35,6 +36,7 @@ data class AddonStudioUiState(
     val aiConfig: AiConfig = AiConfig(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val blueprint: ModBlueprint? = null,
+    val blueprintSource: AiSource? = null,
     val currentProjectId: Long? = null,
     val currentGenerationId: Long? = null,
     val architectWarning: String? = null,
@@ -116,6 +118,7 @@ class AddonStudioViewModel(
                     it.copy(
                         currentProjectId = projectId,
                         blueprint = result.blueprint,
+                        blueprintSource = result.source,
                         architectWarning = result.warning,
                         isArchitecting = false,
                         message = if (result.source == com.addonstudio.ai.domain.model.AiSource.LOCAL_FALLBACK) {
@@ -313,6 +316,7 @@ class AddonStudioViewModel(
                 it.copy(
                     currentProjectId = project.id,
                     blueprint = blueprint,
+                    blueprintSource = null,
                     currentGenerationId = null
                 )
             }
@@ -323,6 +327,7 @@ class AddonStudioViewModel(
         _state.update {
             it.copy(
                 blueprint = null,
+                blueprintSource = null,
                 currentProjectId = null,
                 currentGenerationId = null,
                 architectWarning = null
