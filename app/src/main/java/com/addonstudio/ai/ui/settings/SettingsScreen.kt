@@ -1,23 +1,37 @@
 package com.addonstudio.ai.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -37,7 +52,10 @@ import com.addonstudio.ai.domain.model.AiRequestStyle
 import com.addonstudio.ai.ui.AddonStudioUiState
 import com.addonstudio.ai.ui.components.AddonCard
 import com.addonstudio.ai.ui.components.SectionTitle
-import com.addonstudio.ai.ui.components.StatusRow
+import com.addonstudio.ai.ui.theme.AccentGreen
+import com.addonstudio.ai.ui.theme.CardBorder
+import com.addonstudio.ai.ui.theme.ProfileCardGreen
+import com.addonstudio.ai.ui.theme.SecondaryText
 import com.addonstudio.ai.ui.theme.ThemeMode
 
 @Composable
@@ -59,57 +77,82 @@ fun SettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SectionTitle("Настройки")
-        AddonCard {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Войти в аккаунт", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Облако и совместная работа",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TextButton(onClick = { }) { Text("Войти") }
-            }
-        }
-        AddonCard {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Приложение", style = MaterialTheme.typography.titleMedium)
-                StatusRow("Язык", "Системный · Русский")
-                TextButton(onClick = { showThemeSheet = true }) {
-                    Text("Тема: ${state.themeMode.name}")
+        Text("Настройки", style = MaterialTheme.typography.headlineMedium)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = ProfileCardGreen
+        ) {
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = CardBorder, shape = RoundedCornerShape(16.dp)) {
+                    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Person, contentDescription = null, tint = AccentGreen)
+                    }
                 }
-                TextButton(onClick = { }) { Text("О приложении") }
-            }
-        }
-        AddonCard {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Подключение нейросети", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (state.aiConfig.enabled) {
-                        "Подключена · ${state.aiConfig.model} · ${state.aiConfig.endpoint} · " +
-                            "${if (state.aiConfig.apiKey.isBlank()) "без ключа" else "свой ключ"} · " +
-                            "до ${state.aiConfig.timeoutSeconds} с на задачу"
-                    } else {
-                        "Отключена · используется локальный планировщик"
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-                Button(onClick = { showAiSheet = true }) { Text("Настроить нейросеть") }
-            }
-        }
-        AddonCard {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Инструменты", style = MaterialTheme.typography.titleMedium)
-                Text("Проверка JSON, UUID и привязок текстур", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = onValidate) { Text("Проверка аддона") }
-                state.validationReport?.let { report ->
-                    Text(
-                        if (report.valid) "Аддон валиден" else "Ошибки: ${report.errors.joinToString()}",
-                        color = if (report.valid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                    report.warnings.forEach { warning -> Text("• $warning") }
+                Column(modifier = Modifier.padding(start = 16.dp)) {
+                    Text("Профиль автора", color = SecondaryText)
+                    Text("Войти в аккаунт", style = MaterialTheme.typography.titleLarge)
+                    Text("Облако и совместная работа", color = SecondaryText)
                 }
+            }
+        }
+
+        SectionTitle("Приложение")
+        AddonCard {
+            Column {
+                SettingsRow(
+                    icon = Icons.Filled.Language,
+                    title = "Язык",
+                    subtitle = "Системный · Русский (Россия)",
+                    onClick = { }
+                )
+                HorizontalDivider(color = CardBorder)
+                SettingsRow(
+                    icon = Icons.Filled.Palette,
+                    title = "Тема оформления",
+                    subtitle = state.themeMode.name,
+                    onClick = { showThemeSheet = true }
+                )
+                HorizontalDivider(color = CardBorder)
+                SettingsRow(
+                    icon = Icons.Filled.Info,
+                    title = "О приложении",
+                    subtitle = "Стиль, функции, фишки и настройки",
+                    onClick = { }
+                )
+            }
+        }
+
+        SectionTitle("Нейросеть")
+        AddonCard {
+            SettingsRow(
+                icon = Icons.Filled.AutoAwesome,
+                title = "Подключение нейросети",
+                subtitle = if (state.aiConfig.enabled) {
+                    "Подключена · ${state.aiConfig.model} · ${state.aiConfig.endpoint} · " +
+                        "${if (state.aiConfig.apiKey.isBlank()) "без ключа" else "свой ключ"} · " +
+                        "до ${state.aiConfig.timeoutSeconds} с на задачу"
+                } else {
+                    "Отключена · используется локальный планировщик"
+                },
+                onClick = { showAiSheet = true }
+            )
+        }
+
+        SectionTitle("Инструменты")
+        AddonCard {
+            SettingsRow(
+                icon = Icons.Filled.Build,
+                title = "Проверка аддона",
+                subtitle = "Найти ошибки в моделях, текстурах, топливе и манифестах",
+                onClick = onValidate
+            )
+            state.validationReport?.let { report ->
+                Text(
+                    if (report.valid) "Аддон валиден" else "Ошибки: ${report.errors.joinToString()}",
+                    color = if (report.valid) AccentGreen else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
             }
         }
     }
@@ -117,8 +160,8 @@ fun SettingsScreen(
     if (showThemeSheet) {
         ThemeSheet(
             selected = state.themeMode,
-            onSelect = { mode ->
-                onThemeChange(mode)
+            onSelect = {
+                onThemeChange(it)
                 showThemeSheet = false
             },
             onDismiss = { showThemeSheet = false }
@@ -134,6 +177,33 @@ fun SettingsScreen(
             },
             onDismiss = { showAiSheet = false }
         )
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(color = CardBorder, shape = RoundedCornerShape(14.dp)) {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = AccentGreen)
+            }
+        }
+        Column(modifier = Modifier.padding(horizontal = 12.dp).weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, color = SecondaryText, style = MaterialTheme.typography.bodySmall)
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = AccentGreen)
     }
 }
 
@@ -253,53 +323,11 @@ private data class AiPreset(
 )
 
 private val AiPresets = listOf(
-    AiPreset(
-        "Pollinations · бесплатно",
-        "https://text.pollinations.ai/",
-        "openai",
-        AiRequestStyle.POLLINATIONS,
-        false
-    ),
-    AiPreset(
-        "Pollinations · ключ",
-        "https://text.pollinations.ai/",
-        "openai",
-        AiRequestStyle.POLLINATIONS,
-        true
-    ),
-    AiPreset(
-        "LLM7",
-        "https://llm7.io/api/v1/chat/completions",
-        "llm7/qwen3.8-27b",
-        AiRequestStyle.OPENAI_COMPATIBLE,
-        true
-    ),
-    AiPreset(
-        "OpenRouter",
-        "https://openrouter.ai/api/v1/chat/completions",
-        "qwen/qwen3.8-27b",
-        AiRequestStyle.OPENAI_COMPATIBLE,
-        true
-    ),
-    AiPreset(
-        "DeepSeek",
-        "https://api.deepseek.com/chat/completions",
-        "deepseek-chat",
-        AiRequestStyle.OPENAI_COMPATIBLE,
-        true
-    ),
-    AiPreset(
-        "Groq",
-        AiConfig.DEFAULT_ENDPOINT,
-        AiConfig.DEFAULT_MODEL,
-        AiRequestStyle.OPENAI_COMPATIBLE,
-        true
-    ),
-    AiPreset(
-        "Groq · GPT-OSS 120B",
-        AiConfig.DEFAULT_ENDPOINT,
-        "openai/gpt-oss-120b",
-        AiRequestStyle.OPENAI_COMPATIBLE,
-        true
-    )
+    AiPreset("Pollinations · бесплатно", "https://text.pollinations.ai/", "openai", AiRequestStyle.POLLINATIONS, false),
+    AiPreset("Pollinations · ключ", "https://text.pollinations.ai/", "openai", AiRequestStyle.POLLINATIONS, true),
+    AiPreset("LLM7", "https://llm7.io/api/v1/chat/completions", "llm7/qwen3.8-27b", AiRequestStyle.OPENAI_COMPATIBLE, true),
+    AiPreset("OpenRouter", "https://openrouter.ai/api/v1/chat/completions", "qwen/qwen3.8-27b", AiRequestStyle.OPENAI_COMPATIBLE, true),
+    AiPreset("DeepSeek", "https://api.deepseek.com/chat/completions", "deepseek-chat", AiRequestStyle.OPENAI_COMPATIBLE, true),
+    AiPreset("Groq", AiConfig.DEFAULT_ENDPOINT, AiConfig.DEFAULT_MODEL, AiRequestStyle.OPENAI_COMPATIBLE, true),
+    AiPreset("Groq · GPT-OSS 120B", AiConfig.DEFAULT_ENDPOINT, "openai/gpt-oss-120b", AiRequestStyle.OPENAI_COMPATIBLE, true)
 )

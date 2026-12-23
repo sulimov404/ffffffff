@@ -3,6 +3,8 @@ package com.addonstudio.ai.ui.home
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,9 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -20,8 +22,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.addonstudio.ai.ui.AddonStudioUiState
 import com.addonstudio.ai.ui.components.AddonCard
@@ -38,6 +43,9 @@ import com.addonstudio.ai.ui.components.GradientBorderBox
 import com.addonstudio.ai.ui.components.PixelArtIcon
 import com.addonstudio.ai.ui.components.SectionTitle
 import com.addonstudio.ai.ui.theme.AccentGreen
+import com.addonstudio.ai.ui.theme.CardBackground
+import com.addonstudio.ai.ui.theme.CardBorder
+import com.addonstudio.ai.ui.theme.SecondaryText
 
 @Composable
 fun HomeScreen(
@@ -58,13 +66,16 @@ fun HomeScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
-                .padding(bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { }) {
-                    Icon(Icons.Filled.Person, contentDescription = "Профиль")
+                Surface(color = CardBackground, shape = RoundedCornerShape(14.dp)) {
+                    IconButton(onClick = { }) {
+                        Icon(Icons.Filled.Person, contentDescription = "Профиль", tint = AccentGreen)
+                    }
                 }
+                Spacer(Modifier.weight(1f))
                 PixelArtIcon("block", modifier = Modifier.size(30.dp))
                 Text(
                     text = "ADDON STUDIO",
@@ -72,57 +83,115 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onExport) { Text("Все проекты") }
-                Box {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "Обратная связь")
-                    }
-                    Surface(
-                        color = AccentGreen,
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    ) {
-                        Text("1", modifier = Modifier.padding(horizontal = 4.dp))
+                Surface(color = CardBackground, shape = RoundedCornerShape(14.dp)) {
+                    Box {
+                        IconButton(onClick = { }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Chat,
+                                contentDescription = "Обратная связь",
+                                tint = AccentGreen
+                            )
+                        }
+                        Surface(
+                            color = AccentGreen,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.align(Alignment.TopEnd)
+                        ) {
+                            Text("1", modifier = Modifier.padding(horizontal = 4.dp))
+                        }
                     }
                 }
             }
 
-            SectionTitle("Недавнее")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("Недавнее", modifier = Modifier.weight(1f))
+                TextButton(onClick = onExport) { Text("Все проекты") }
+            }
             val recent = state.projects.firstOrNull()
             AddonCard {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    PixelArtIcon(
-                        archetype = recent?.blueprintJson?.let { "block" } ?: "block",
-                        primaryColor = "#22C55E"
-                    )
-                    Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-                        Text(recent?.name ?: "Пока нет проектов", style = MaterialTheme.typography.titleMedium)
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(140.dp)
+                            .background(Color(0xFFE5E7EB)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PixelArtIcon(
+                            archetype = "block",
+                            modifier = Modifier.size(120.dp),
+                            primaryColor = "#8B5CF6",
+                            secondaryColor = "#4C1D95"
+                        )
                         Text(
-                            text = recent?.let {
-                                "Изменено сегодня · Minecraft ${it.minecraftVersion} · мод v1.0.2"
-                            } ?: "Создайте первый аддон",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            "Последний проект",
+                            color = SecondaryText,
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(12.dp)
                         )
                     }
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = onExport) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Открыть")
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(recent?.name ?: "MyNewAddon2250", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                recent?.let { "Изменено сегодня, 14:50" } ?: "Создайте первый аддон",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SecondaryText
+                            )
+                            Text(
+                                "Minecraft ${recent?.minecraftVersion ?: "1.26.62"} · мод v1.0.2",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SecondaryText
+                            )
+                        }
+                        IconButton(onClick = onExport) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Открыть", tint = AccentGreen)
+                        }
                     }
                 }
             }
 
             SectionTitle("Быстрый старт")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickStartCard("Моб", "golem", onMob, Modifier.weight(1f))
-                QuickStartCard("Предмет", "sword", onFullMod, Modifier.weight(1f))
-                QuickStartCard("Блок", "block", onFullMod, Modifier.weight(1f))
+                QuickStartCard(
+                    title = "Моб",
+                    archetype = "golem",
+                    background = Color(0xFF123B2A),
+                    onClick = onMob,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickStartCard(
+                    title = "Предмет",
+                    archetype = "sword",
+                    background = Color(0xFF172554),
+                    onClick = onUniversal,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickStartCard(
+                    title = "Блок",
+                    archetype = "block",
+                    background = Color(0xFF3B2416),
+                    onClick = onUniversal,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
-            SectionTitle("Инструменты")
+            ToolCard(
+                title = "Создать любую вещь с ИИ",
+                subtitle = "Моб, предмет, блок, рецепт, лут, функция, скрипт, частица, звук или модель — опишите словами.",
+                icon = "staff",
+                onClick = onUniversal
+            )
+            ToolCard(
+                title = "Студия скинов",
+                subtitle = "Рисуй в 3D, выбери скин или опиши идею",
+                icon = "spawn_egg",
+                onClick = { }
+            )
             GradientBorderBox {
                 AddonCard {
                     Column(modifier = Modifier.padding(16.dp)) {
@@ -135,25 +204,13 @@ fun HomeScreen(
                         }
                         Text(
                             "Один текстовый запрос → связанный мод, текстуры, модели, рецепты и Script API",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = SecondaryText,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                         Button(onClick = onFullMod) { Text("Создать мод") }
                     }
                 }
             }
-            ToolCard(
-                title = "Создать любую вещь с ИИ",
-                subtitle = "Моб, предмет, блок, рецепт, лут, функция, скрипт, частица, звук или модель",
-                icon = "staff",
-                onClick = onUniversal
-            )
-            ToolCard(
-                title = "Студия скинов",
-                subtitle = "Рисуй в 3D, выбери скин или опиши идею",
-                icon = "spawn_egg",
-                onClick = { }
-            )
             ToolCard(
                 title = "Импорт аддона",
                 subtitle = "Открыть аддон из файла .mcaddon, .mcpack или .zip",
@@ -171,7 +228,7 @@ fun HomeScreen(
                     Text("Гайды · 3 шага", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "Как включить аддон в Minecraft",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = SecondaryText,
                         modifier = Modifier.padding(vertical = 6.dp)
                     )
                     TextButton(onClick = { }) { Text("Все гайды >") }
@@ -184,8 +241,14 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(16.dp)
+                .height(56.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AccentGreen,
+                contentColor = Color.White
+            )
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+            Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
             Text("Создать аддон", modifier = Modifier.padding(start = 8.dp))
         }
     }
@@ -195,17 +258,29 @@ fun HomeScreen(
 private fun QuickStartCard(
     title: String,
     archetype: String,
+    background: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    AddonCard(modifier = modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = background,
+        border = BorderStroke(1.dp, CardBorder),
+        onClick = onClick
+    ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PixelArtIcon(archetype)
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onClick) { Text("Создать") }
+            PixelArtIcon(
+                archetype = archetype,
+                modifier = Modifier.size(72.dp),
+                primaryColor = if (archetype == "block") "#8B5CF6" else "#22C55E",
+                secondaryColor = "#0E1712"
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -222,18 +297,21 @@ private fun ToolCard(
             modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PixelArtIcon(icon)
-            Column(modifier = Modifier.padding(horizontal = 12.dp)) {
+            Surface(color = CardBorder, shape = RoundedCornerShape(14.dp)) {
+                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = AccentGreen)
+                }
+            }
+            Column(modifier = Modifier.padding(horizontal = 12.dp).weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = SecondaryText
                 )
             }
-            Spacer(Modifier.weight(1f))
             IconButton(onClick = onClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AccentGreen)
             }
         }
     }

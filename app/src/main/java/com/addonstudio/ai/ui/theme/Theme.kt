@@ -15,6 +15,9 @@ val AccentLight = Color(0xFF4ADE80)
 val PrimaryText = Color(0xFFF3F4F6)
 val SecondaryText = Color(0xFF9CA3AF)
 val WarningAmber = Color(0xFFF59E0B)
+val TopBarGreen = Color(0xFF166534)
+val ProfileCardGreen = Color(0xFF1B4D32)
+val PreviewBackground = Color(0xFF101C15)
 
 enum class ThemeMode {
     LIGHT,

@@ -1,1 +1,1 @@
-9f153f25d8e6730339fbc017f856121878799750ac7142b778ea4d815317c69a  artifacts/addon-studio-1.0-debug.apk
+e32aab122f8b549f3d8c7ec224388d4d24e197191fe09de30049b9f2ad5d5e8d  artifacts/addon-studio-1.0-debug.apk
